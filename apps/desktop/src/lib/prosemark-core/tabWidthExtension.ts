@@ -15,7 +15,7 @@ import { renderedRanges, renderedRangesChanged } from "./utils";
 // indentation width deterministic and prevents jitter.
 
 const TAB_CHARACTER = "\t";
-const TAB_WIDTH_CH = 4;
+export const TAB_WIDTH_CH = 4;
 
 class FixedTabWidthWidget extends WidgetType {
   eq(other: FixedTabWidthWidget): boolean {

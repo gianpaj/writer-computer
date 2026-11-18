@@ -42,13 +42,15 @@ const WIKI_LINK_RE = /(!?)\[\[([^\]]+)\]\]/g;
 
 const CODE_NODE_NAMES = new Set(["FencedCode", "InlineCode", "CodeBlock", "CodeText", "CodeInfo"]);
 
-function isInsideCode(state: EditorState, pos: number): boolean {
+const WIKI_DECORATION_EXCLUDED_NODES = new Set([...CODE_NODE_NAMES, "Table"]);
+
+function isInsideSyntax(state: EditorState, pos: number, nodeNames: Set<string>): boolean {
   let inside = false;
   syntaxTree(state).iterate({
     from: pos,
     to: pos,
     enter(node) {
-      if (CODE_NODE_NAMES.has(node.name)) {
+      if (nodeNames.has(node.name)) {
         inside = true;
         return false;
       }
@@ -212,7 +214,7 @@ function buildDecorations(view: EditorView, getFilePath: () => string): Decorati
       // rendering over the `[[...]]` part, leaving the `!` as source text.
       const start = from + match.index + (match[1] && !embedTarget ? 1 : 0);
       const end = from + match.index + match[0].length;
-      if (isInsideCode(view.state, start)) continue;
+      if (isInsideSyntax(view.state, start, WIKI_DECORATION_EXCLUDED_NODES)) continue;
 
       const cursorInside = ranges.some((r) => r.from >= start && r.to <= end);
 
@@ -269,7 +271,7 @@ async function wikiLinkCompletions(context: CompletionContext): Promise<Completi
 
   // Stay hidden until the user types at least one non-whitespace character
   if (!query.trim()) return null;
-  if (isInsideCode(context.state, match.from)) return null;
+  if (isInsideSyntax(context.state, match.from, CODE_NODE_NAMES)) return null;
   if (!context.state.selection.main.empty) return null;
 
   const workspaceRoot = getWorkspaceRoot();

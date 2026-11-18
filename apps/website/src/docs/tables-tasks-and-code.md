@@ -18,7 +18,8 @@ A GitHub-style table renders as a table when the cursor is elsewhere:
 - Cells show their formatting: bold, italic, strikethrough, `code`, links and `[[wikilinks]]`, which you can click. Images in a cell show their alt text.
 - `:---`, `:---:` and `---:` align a column left, center or right.
 - Columns size to their content, and a long column wraps instead of squeezing the others.
-- Click the table, or arrow into it from the line above or below, to edit its markdown, shown in the code font so the columns line up.
+- Click the table, or arrow into it from the line above or below, to edit its markdown, shown in the code font. Writer adjusts the Markdown padding as you edit a cell so the columns line up.
+- Press Tab or Shift+Tab to move between existing cells. The keys stop at the ends of the table.
 - To start one, right-click and choose **Insert → Table** for a three-column table with the cursor in the first cell.
 
 ## Task lists

@@ -6,6 +6,8 @@
 
 ## Done
 
+- Live Markdown table alignment and cell navigation: [spec](SPECs/table-editing-spec.md).
+
 - MDX file support: [worksheet](SPECs/Agent/worksheet-mdx-support.md). Blog posts appear in the sidebar, search and recents, open in compact windows, and use the existing editor with imports and JSX preserved as source.
 
 - Website comparison pages at `/docs/compare/`, part of the docs: [`SPECs/website-compare-spec.md`](SPECs/website-compare-spec.md) — Writer Computer vs Obsidian, Typora, iA Writer and Apple Notes. Competitor facts from each competitor's own site, dated 2026-10-28 with sources under each table; the table comes from `apps/website/src/compare/pages.ts` (Writer's column written once) through a `{{comparison}}` line. Docs and comparisons now share `ContentSection` (`src/content.ts`, `src/sections.ts`), `ContentLayout`, `content-route.ts` and the generated sitemap and `llms.txt` lists; `COMPARE` is nested in `DOCS` (`parent`), so the comparisons sit in the docs sidebar under "Compare" and their breadcrumbs go through Docs.

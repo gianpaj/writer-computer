@@ -446,9 +446,14 @@ describe("toggleFencedCodeBlock", () => {
 describe("insertTable", () => {
   test("inserts a 3-column table at caret", () => {
     const s = run(insertTable, "", 0);
-    expect(doc(s)).toContain("| Column 1 | Column 2 | Column 3 |");
-    expect(doc(s)).toContain("| --- | --- | --- |");
-    expect(doc(s)).toContain("|  |  |  |");
+    expect(doc(s)).toBe(
+      [
+        "| Column 1 | Column 2 | Column 3 |",
+        "| -------- | -------- | -------- |",
+        "|          |          |          |",
+      ].join("\n"),
+    );
+    expect(s.selection.main.head).toBe(doc(s).lastIndexOf("\n") + 3);
   });
 });
 

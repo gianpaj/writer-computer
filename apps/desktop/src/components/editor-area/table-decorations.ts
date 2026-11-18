@@ -15,6 +15,7 @@ import {
 } from "@/lib/prosemark-core/main";
 import { SETTINGS_SCHEMA } from "@/lib/settings-schema";
 import { parseWikiLink } from "@/lib/wiki-links";
+import { readTableSource, tableSourceAssistance } from "./table-source";
 
 const fallbackMonospaceCodeFont =
   "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
@@ -107,40 +108,6 @@ const linkHiddenMarkdownNodes = new Set([
   "URL",
 ]);
 
-function isEscapedAt(text: string, index: number): boolean {
-  let backslashes = 0;
-  for (let i = index - 1; i >= 0 && text[i] === "\\"; i--) {
-    backslashes++;
-  }
-  return backslashes % 2 === 1;
-}
-
-function parseCells(line: string): string[] {
-  const trimmed = line.trim();
-  const start = trimmed.startsWith("|") ? 1 : 0;
-  const end =
-    trimmed.endsWith("|") && !isEscapedAt(trimmed, trimmed.length - 1)
-      ? trimmed.length - 1
-      : trimmed.length;
-  const cells: string[] = [];
-  let current = "";
-  let escaped = false;
-
-  for (let i = start; i < end; i++) {
-    const char = trimmed[i];
-    if (char === "|" && !escaped) {
-      cells.push(current.trim());
-      current = "";
-    } else {
-      current += char;
-    }
-    escaped = !escaped && char === "\\";
-  }
-
-  cells.push(current.trim());
-  return cells;
-}
-
 function parseAlignment(cell: string): Alignment | undefined {
   const left = cell.startsWith(":");
   const right = cell.endsWith(":");
@@ -148,22 +115,6 @@ function parseAlignment(cell: string): Alignment | undefined {
   if (right) return "right";
   if (left) return "left";
   return undefined;
-}
-
-function parseMarkdownTable(text: string): ParsedTable | undefined {
-  const lines = text.split("\n").filter((l) => l.trim());
-  if (lines.length < 2) return undefined;
-
-  const headers = parseCells(lines[0]);
-  const delimiterCells = parseCells(lines[1]);
-
-  const isDelimiter = delimiterCells.every((c) => /^:?-+:?$/.test(c));
-  if (!isDelimiter) return undefined;
-
-  const alignments = delimiterCells.map(parseAlignment);
-  const rows = lines.slice(2).map(parseCells);
-
-  return { headers, alignments, rows };
 }
 
 function estimateTableWidgetHeight(table: ParsedTable): number {
@@ -478,16 +429,20 @@ const tableFoldExtension = foldableSyntaxFacet.of({
   nodePath: "Table",
   keepDecorationOnUnfold: true,
   buildDecorations: (state, node, selectionTouchesRange) => {
-    const text = state.doc.sliceString(node.from, node.to);
-    const parsed = parseMarkdownTable(text);
-    if (!parsed) return undefined;
-
     if (selectionTouchesRange) {
       return buildTableSourceLineDecorations(state, node);
     }
 
+    const source = readTableSource(state.doc, node.node);
+    if (!source) return undefined;
+    const table = {
+      headers: source.header.map((cell) => cell.text),
+      alignments: source.separator.map((cell) => parseAlignment(cell.text)),
+      rows: source.rows.map((row) => row.map((cell) => cell.text)),
+    };
+    const text = state.doc.sliceString(node.from, node.to);
     return Decoration.replace({
-      widget: new TableWidget(parsed, text, estimateTableWidgetHeight(parsed)),
+      widget: new TableWidget(table, text, estimateTableWidgetHeight(table)),
       block: true,
       inclusiveStart: true,
     }).range(node.from, node.to);
@@ -571,5 +526,10 @@ const tableTheme = EditorView.baseTheme({
 });
 
 export function tableDecorations() {
-  return [tableFoldExtension, tableTheme, selectAllDecorationsOnSelectExtension("cm-table-widget")];
+  return [
+    tableFoldExtension,
+    tableTheme,
+    tableSourceAssistance,
+    selectAllDecorationsOnSelectExtension("cm-table-widget"),
+  ];
 }

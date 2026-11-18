@@ -82,6 +82,8 @@ const buildDecorations = (state: EditorState) => {
   const index = state.facet(foldableSyntaxFacet);
   syntaxTree(state).iterate({
     enter: (node) => {
+      // The table preview owns inline rendering. Source rows need every character.
+      if (node.name === "TableCell") return false;
       const candidates = index.byName.get(node.name);
       if (!candidates && index.predicates.length === 0) return;
 

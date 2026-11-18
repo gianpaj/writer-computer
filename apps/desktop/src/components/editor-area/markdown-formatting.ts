@@ -347,9 +347,10 @@ export const toggleFencedCodeBlock: StateCommand = ({ state, dispatch }) => {
 
 export const insertTable: StateCommand = ({ state, dispatch }) => {
   const pos = state.selection.main.head;
-  const table = "| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n|  |  |  |";
-  // Place caret in first empty body cell (after the "| " on the third line)
-  const caretOffset = table.lastIndexOf("|  |  |  |") + 2;
+  const body = "|          |          |          |";
+  const header = "| Column 1 | Column 2 | Column 3 |\n| -------- | -------- | -------- |\n";
+  const table = header + body;
+  const caretOffset = header.length + 2;
   dispatch(
     state.update({
       changes: { from: pos, insert: table },

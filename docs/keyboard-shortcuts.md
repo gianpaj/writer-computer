@@ -86,8 +86,8 @@ These also apply while you are typing in a note.
 | Alt+Shift+ArrowDown  | Copy line down                       |
 | Cmd+Shift+K          | Delete line                          |
 | Cmd+Enter            | Insert line below                    |
-| Tab                  | Indent / accept completion           |
-| Shift+Tab            | Dedent                               |
+| Tab                  | Next table cell / indent / complete  |
+| Shift+Tab            | Previous table cell or dedent        |
 | Cmd+]                | Indent more                          |
 | Cmd+[                | Indent less                          |
 | Cmd+F                | Find, with Replace in the find panel |

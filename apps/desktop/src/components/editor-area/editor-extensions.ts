@@ -108,6 +108,8 @@ export function createEditorExtensions(
     // Undo history lives in its own compartment so a tab swap can reset it
     // (reconfigure out and back in) without tearing down the rest of the setup.
     historyCompartment.of(history()),
+    // Table Tab navigation takes precedence over list indentation inside tables.
+    tableDecorations(),
     prosemarkBasicSetup(),
     editorSearchExtensions,
     // Freeze unfurl/fold decisions while a pointer drag is in flight, so the
@@ -120,7 +122,6 @@ export function createEditorExtensions(
     prosemarkBaseThemeSetup(),
     headingWeightHighlight,
     viewportParsePlugin,
-    tableDecorations(),
     htmlBlockDecorations(),
     mermaidDecorations(),
     mathDecorations(),

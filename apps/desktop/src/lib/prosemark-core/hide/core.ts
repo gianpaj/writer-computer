@@ -39,6 +39,8 @@ const buildDecorations = (state: EditorState) => {
   syntaxTree(state).iterate({
     enter: (node) => {
       const nodeName = node.type.name;
+      // The table preview owns inline rendering. Source rows need every character.
+      if (nodeName === "TableCell") return false;
       for (const spec of specs) {
         // Check spec
         if (spec.nodeName instanceof Function) {

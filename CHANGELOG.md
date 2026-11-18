@@ -2,6 +2,8 @@
 
 ## 2026-11-18
 
+- Markdown tables align their columns as you edit a cell. Press Tab or Shift+Tab to move between cells.
+
 - Open and edit `.mdx` files in workspaces or compact windows. MDX posts appear in the sidebar, search and recent files, and follow changes made in other editors. Imports, JSX and expressions stay editable as source text.
 
 ## 2026-10-28
